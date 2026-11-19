@@ -54,6 +54,14 @@ resource "google_cloud_run_v2_service" "backend" {
         value = google_sql_database_instance.main.public_ip_address
       }
 
+      # Owner accounts (comma-separated Firebase UIDs): only they can grant or remove admin
+      # rights, and they can't be banned or demoted. Kept here, not in the database, so a
+      # stolen admin login can't make itself owner. A UID is an ID, not a secret.
+      env {
+        name  = "SWAPWITHUS_OWNER_UIDS"
+        value = "QxDmJ4USJ9e937TqCCpgdyJrt4W2"
+      }
+
       env {
         name  = "GOOGLE_CLOUD_STORAGE_BUCKET"
         value = var.storage_bucket_name
