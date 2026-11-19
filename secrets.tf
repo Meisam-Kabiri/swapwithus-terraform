@@ -47,22 +47,6 @@ resource "google_secret_manager_secret" "maps_api_key" {
   }
 }
 
-resource "google_secret_manager_secret" "cdn_signing_key" {
-  secret_id = "google_cloud_cdn_signing_key"
-
-  replication {
-    auto {}
-  }
-}
-
-resource "google_secret_manager_secret" "cdn_key_name" {
-  secret_id = "google_cloud_cdn_key_name"
-
-  replication {
-    auto {}
-  }
-}
-
 resource "google_secret_manager_secret" "redis_url" {
   secret_id = "redis_url"
 

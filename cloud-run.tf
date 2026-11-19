@@ -97,26 +97,6 @@ resource "google_cloud_run_v2_service" "backend" {
       }
 
       env {
-        name = "GOOGLE_CLOUD_CDN_SIGNING_KEY"
-        value_source {
-          secret_key_ref {
-            secret  = google_secret_manager_secret.cdn_signing_key.secret_id
-            version = "latest"
-          }
-        }
-      }
-
-      env {
-        name = "GOOGLE_CLOUD_CDN_KEY_NAME"
-        value_source {
-          secret_key_ref {
-            secret  = google_secret_manager_secret.cdn_key_name.secret_id
-            version = "latest"
-          }
-        }
-      }
-
-      env {
         name = "REDIS_URL"
         value_source {
           secret_key_ref {
@@ -190,8 +170,6 @@ resource "google_cloud_run_v2_service" "backend" {
     google_secret_manager_secret.database_url,
     google_secret_manager_secret.db_password,
     google_secret_manager_secret.maps_api_key,
-    google_secret_manager_secret.cdn_signing_key,
-    google_secret_manager_secret.cdn_key_name,
     google_secret_manager_secret.redis_url
   ]
 }
