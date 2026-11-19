@@ -27,7 +27,7 @@ resource "google_sql_database_instance" "main" {
 
       authorized_networks {
         name  = "home"
-        value = "94.252.61.3"
+        value = "94.252.31.89" # home internet address; it changes now and then (curl https://api.ipify.org)
       }
 
     }
