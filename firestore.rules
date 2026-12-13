@@ -91,15 +91,38 @@ service cloud.firestore {
     }
 
     // User Interests collection - pre-launch email & clicks collection
+    // (InterestCapture.tsx). Only the fields the form sends, with size limits.
     match /userInterests/{interestId} {
-      allow create: if true;
+      allow create: if isValidInterest(request.resource.data);
       allow read, update, delete: if false;
     }
 
     // Category Suggestions collection - user voting collection
+    // (CategoryBrowseSection.tsx). Only the fields the form sends, with size limits.
     match /categorySuggestions/{suggestionId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasOnly(['suggestion', 'timestamp'])
+        && request.resource.data.suggestion is string
+        && request.resource.data.suggestion.size() > 0
+        && request.resource.data.suggestion.size() <= 100
+        && request.resource.data.timestamp == request.time;
       allow read, update, delete: if false;
+    }
+
+    function isValidInterest(data) {
+      return data.category is string
+        && data.category.size() > 0
+        && data.category.size() <= 50
+        && data.timestamp == request.time
+        && (
+          (data.type == 'click'
+            && data.keys().hasOnly(['category', 'type', 'timestamp']))
+          ||
+          (data.type == 'email_signup'
+            && data.keys().hasOnly(['category', 'type', 'email', 'timestamp'])
+            && data.email is string
+            && data.email.size() <= 254
+            && data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$'))
+        );
     }
   }
 }
