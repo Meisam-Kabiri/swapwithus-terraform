@@ -68,12 +68,16 @@ service cloud.firestore {
         // 3. User is a participant in the conversation
         // 4. Message has valid structure
         // 5. Receiver is the other participant
+        // 6. The conversation is not closed (closed when one of its people deleted their
+        //    account; such chats are deleted automatically after 90 days, see firebase.tf)
         allow create: if isAuthenticated() &&
                          request.auth.uid == request.resource.data.sender_uid &&
                          isParticipant(conversationId) &&
                          isValidMessage() &&
                          request.resource.data.receiver_uid in
-                           get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
+                           get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants &&
+                         !('deleted_participants' in
+                           get(/databases/$(database)/documents/conversations/$(conversationId)).data);
 
         // Allow update only for marking as read by receiver
         // Cannot modify any other fields

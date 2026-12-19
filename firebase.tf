@@ -41,6 +41,33 @@ resource "google_firebaserules_release" "firestore_release" {
   ruleset_name = google_firebaserules_ruleset.firestore.name
 }
 
+# 4b. Chats of deleted accounts are deleted by Firestore itself (TTL)
+# When someone deletes their account, the backend sets expire_at (now + 90 days) on each of their
+# conversations and on every message in them (app/services/chat_cleanup.py). Firestore deletes a
+# document after its expire_at, usually within 24 hours. TTL never deletes subcollections, which
+# is why every message carries its own date. Field settings apply to the collection group, so
+# "messages" covers the messages of every conversation.
+# index_config {} = no index on expire_at: nothing queries it, and it saves write costs.
+resource "google_firestore_field" "conversations_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.database.name
+  collection = "conversations"
+  field      = "expire_at"
+
+  ttl_config {}
+  index_config {}
+}
+
+resource "google_firestore_field" "messages_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.database.name
+  collection = "messages"
+  field      = "expire_at"
+
+  ttl_config {}
+  index_config {}
+}
+
 # 5. Firebase Auth Authorized Domains Whitelist
 resource "google_identity_platform_config" "identity_config" {
   project = var.project_id
