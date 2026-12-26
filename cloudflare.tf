@@ -34,6 +34,42 @@ resource "cloudflare_record" "cdn" {
   proxied = true # Orange Cloud 🟠 (Handled by Cloudflare Worker swapwithus-gcs-proxy)
 }
 
+# ------------------------------------------------------------------------------
+# Email sent by Firebase Auth (password reset, email verification) from
+# noreply@swapwithus.com instead of noreply@swapwithus-project.firebaseapp.com,
+# which Yahoo dropped (2026-12-26). Values come from Firebase console ->
+# Authentication -> Templates -> Customize domain. Must be DNS only (not proxied).
+#
+# SPF is NOT here: swapwithus.com already has one SPF record (Cloudflare Email
+# Routing, made outside Terraform). A domain may have only one, so Firebase's
+# include:_spf.firebasemail.com is merged into that record instead.
+# ------------------------------------------------------------------------------
+
+# Proves to Firebase that we own the domain
+resource "cloudflare_record" "firebase_domain_verification" {
+  zone_id = var.cloudflare_zone_id
+  name    = var.domain_name
+  content = "firebase=swapwithus-project"
+  type    = "TXT"
+  proxied = false
+}
+
+# DKIM: lets Yahoo, Gmail and Outlook check that mail from swapwithus.com was signed by Firebase
+resource "cloudflare_record" "firebase_dkim1" {
+  zone_id = var.cloudflare_zone_id
+  name    = "firebase1._domainkey"
+  content = "mail-swapwithus-com.dkim1._domainkey.firebasemail.com"
+  type    = "CNAME"
+  proxied = false
+}
+
+resource "cloudflare_record" "firebase_dkim2" {
+  zone_id = var.cloudflare_zone_id
+  name    = "firebase2._domainkey"
+  content = "mail-swapwithus-com.dkim2._domainkey.firebasemail.com"
+  type    = "CNAME"
+  proxied = false
+}
 
 # ------------------------------------------------------------------------------
 # Cloudflare Worker: Authenticated Private GCS Proxy
