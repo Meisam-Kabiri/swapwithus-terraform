@@ -55,6 +55,12 @@ resource "google_secret_manager_secret" "redis_url" {
   }
 }
 
+# Mollie live key, for the 1 euro bank account name check. Created by hand in Secret Manager
+# (not here), so it must exist before terraform apply.
+data "google_secret_manager_secret" "mollie_api_key" {
+  secret_id = "MOLLIE_API_KEY"
+}
+
 # NOTE: Secret access is granted at PROJECT level via:
 # google_project_iam_member.secret_accessor in iam.tf
 # Individual per-secret IAM bindings don't exist in GCP

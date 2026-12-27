@@ -119,6 +119,22 @@ resource "google_cloud_run_v2_service" "backend" {
         }
       }
 
+      env {
+        name = "MOLLIE_API_KEY"
+        value_source {
+          secret_key_ref {
+            secret  = data.google_secret_manager_secret.mollie_api_key.secret_id
+            version = "latest"
+          }
+        }
+      }
+
+      # "true" opens the 1 euro bank check to all members; until then only admins can use it
+      env {
+        name  = "BANK_CHECK_OPEN"
+        value = "false"
+      }
+
       # Volume mounts
       volume_mounts {
         name       = "firebase-adminsdk-tiy-weq"
