@@ -72,13 +72,13 @@ variable "container_image" {
 variable "sql_tier" {
   description = "Cloud SQL machine tier"
   type        = string
-  default     = "db-f1-micro"  
+  default     = "db-f1-micro"
 }
 
 variable "cloud_run_max_instances" {
-  description = "Maximum number of Cloud Run instances"
+  description = "Maximum number of Cloud Run instances (also caps the cost of a request flood)"
   type        = number
-  default     = 10
+  default     = 5
 }
 
 variable "cloud_run_memory" {
@@ -126,3 +126,20 @@ variable "web_app_ip" {
 
 
 
+
+variable "billing_account_id" {
+  description = "Billing account that pays for the project (Google Cloud console > Billing)"
+  type        = string
+  default     = "015A0C-37D4C8-0E8BA6"
+}
+
+variable "monthly_budget" {
+  description = "Monthly spending (billing account currency) that triggers alert emails at 50/90/100%"
+  type        = number
+  default     = 50
+}
+
+variable "budget_alert_email" {
+  description = "Email address that gets the budget alerts (set it in terraform.tfvars)"
+  type        = string
+}
