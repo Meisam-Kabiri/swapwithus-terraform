@@ -72,6 +72,11 @@ resource "google_cloud_run_v2_service" "backend" {
         value = google_storage_bucket.chat_media.name
       }
 
+      env {
+        name  = "PROFILE_PHOTOS_BUCKET"
+        value = google_storage_bucket.profile_photos.name
+      }
+
 
       # Secrets
       env {

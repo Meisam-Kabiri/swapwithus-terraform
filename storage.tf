@@ -19,6 +19,17 @@ resource "google_storage_bucket" "chat_media" {
   uniform_bucket_level_access = true
 }
 
+# Private bucket for profile photos (a face is personal data). Never served by the CDN: the
+# backend gives a 1-hour signed link only to someone allowed to see the photo.
+resource "google_storage_bucket" "profile_photos" {
+  name          = "swapwithus-profile-photos"
+  location      = var.region
+  storage_class = "STANDARD"
+
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+}
+
 
 # Bucket IAM - Allow public read if needed
 # resource "google_storage_bucket_iam_member" "public_read" {
